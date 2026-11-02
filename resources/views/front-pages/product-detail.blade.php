@@ -1227,13 +1227,13 @@ font-size:15px;
                                 <div id="variant-thumbs-container"></div>
                                 @foreach($product->images as $index => $image)
                                     <div class="aq-gallery-thumb-item {{ $index == 0 ? 'active' : '' }}" onclick="document.getElementById('main-img-{{ $index }}').scrollIntoView({behavior: 'smooth', block: 'center'})">
-                                        <img src="{{ asset('storage/' . ($image->thumb ?? $image->image)) }}" alt="{{ $product->name }}" />
+                                        <img src="{{ asset('storage/' . ($image->thumb ?? $image->image)) }}" alt="{{ $product->name }}" loading="lazy" decoding="async" />
                                     </div>
                                 @endforeach
 
                                 @foreach($product->videos as $index => $video)
                                     <div class="aq-gallery-thumb-item aq-gallery-thumb-video" onclick="document.getElementById('main-video-{{ $index }}').scrollIntoView({behavior: 'smooth', block: 'center'})">
-                                        <img src="{{ $product->display_image }}" alt="{{ $product->name }} video" />
+                                        <img src="{{ $product->display_image }}" alt="{{ $product->name }} video" loading="lazy" decoding="async" />
                                         <span class="aq-thumb-play-icon"><i class="fa-solid fa-play"></i></span>
                                     </div>
                                 @endforeach
@@ -1257,15 +1257,17 @@ font-size:15px;
                             <div id="variant-images-container"></div>
 
                             <!-- All Images Stacked -->
-                            @foreach($product->images as $index => $image)
-                                <div class="aq-gallery-main-img-wrap js-lightbox-wrap" id="main-img-{{ $index }}" data-index="{{ $index }}">
-                                    <button type="button" class="aq-gallery-zoom-btn" aria-label="Open fullscreen image" data-index="{{ $index }}">
-                                        <i class="fa-solid fa-magnifying-glass-plus"></i> <span>Zoom</span>
-                                    </button>
-                                    <img src="{{ asset('storage/' . $image->image) }}" alt="{{ $product->name }}"
-                                        class="aq-gallery-main-img" />
-                                </div>
-                            @endforeach
+                           @foreach($product->images as $index => $image)
+    <div class="aq-gallery-main-img-wrap js-lightbox-wrap" id="main-img-{{ $index }}" data-index="{{ $index }}">
+        <button type="button" class="aq-gallery-zoom-btn" aria-label="Open fullscreen image" data-index="{{ $index }}">
+            <i class="fa-solid fa-magnifying-glass-plus"></i> <span>Zoom</span>
+        </button>
+        <img src="{{ asset('storage/' . $image->image) }}" alt="{{ $product->name }}"
+             class="aq-gallery-main-img"
+             @if($index === 0) fetchpriority="high" @else loading="lazy" @endif
+             decoding="async" />
+    </div>
+@endforeach
 
                             <!-- All Videos Stacked -->
                             @foreach($product->videos as $index => $video)
@@ -1282,13 +1284,13 @@ font-size:15px;
                             <div class="d-lg-none aq-gallery-thumbs d-flex flex-row overflow-auto mt-3">
                                 @foreach($product->images as $index => $image)
                                     <div class="aq-gallery-thumb-item {{ $index == 0 ? 'active' : '' }}" onclick="document.getElementById('main-img-{{ $index }}').scrollIntoView({behavior: 'smooth', block: 'center'})">
-                                       <img src="{{ asset('storage/' . ($image->thumb ?? $image->image)) }}" alt="{{ $product->name }}" />
+                                       <img src="{{ asset('storage/' . ($image->thumb ?? $image->image)) }}" alt="{{ $product->name }}" loading="lazy" decoding="async" />
                                         
                                     </div>
                                 @endforeach
                                 @foreach($product->videos as $index => $video)
                                     <div class="aq-gallery-thumb-item aq-gallery-thumb-video" onclick="document.getElementById('main-video-{{ $index }}').scrollIntoView({behavior: 'smooth', block: 'center'})">
-                                        <img src="{{ $product->display_image }}" alt="{{ $product->name }} video" />
+                                        <img src="{{ $product->display_image }}" alt="{{ $product->name }} video" loading="lazy" decoding="async" />
                                         <span class="aq-thumb-play-icon"><i class="fa-solid fa-play"></i></span>
                                     </div>
                                 @endforeach
@@ -2033,8 +2035,8 @@ font-size:15px;
                                 ->where('is_default', 0)
                                 ->values();
                                 
-    $newArrivalStock = $newArrival->variants->count()
-        ? $newArrival->variants->where('type', 'stock')->sum('stock')
+  $newArrivalStock = $newArrival->variants_total
+        ? (int) $newArrival->stock_total
         : $newArrival->stock;
 @endphp
 
@@ -2043,19 +2045,17 @@ font-size:15px;
                                 <div class="aq-product-card-top">
                                     <div class="aq-product-media-wrapper">
 
-                                        <img src="{{ $newArrival->display_image }}" class="aq-product-card-img primary-img"
-                                            alt="{{ $newArrival->name }}" />
+                                      <img src="{{ $newArrival->display_image }}" class="aq-product-card-img primary-img"
+     alt="{{ $newArrival->name }}" loading="lazy" decoding="async" />
                                             
 <img src="{{ isset($otherImages[0]) ? asset('storage/' . ($otherImages[0]->thumb ?? $otherImages[0]->image)) : $newArrival->display_image }}"
-    class="secondary-img" alt="{{ $newArrival->name }}" />
+    class="secondary-img" alt="{{ $newArrival->name }}" loading="lazy" decoding="async" />
 
 <img src="{{ isset($otherImages[1]) ? asset('storage/' . ($otherImages[1]->thumb ?? $otherImages[1]->image)) : $newArrival->display_image }}"
-    class="tertiary-img" alt="{{ $newArrival->name }}" />
+    class="tertiary-img" alt="{{ $newArrival->name }}" loading="lazy" decoding="async" />
 
-
-                                        <video src="{{ asset('assets/img/corporate/reals_video.mp4') }}"
-                                            class="aq-product-card-video" muted loop playsinline>
-                                        </video>
+                                       <video src="{{ asset('assets/img/corporate/reals_video.mp4') }}"
+    class="aq-product-card-video" muted loop playsinline preload="none"></video>
 
                                         <div class="aq-product-media-indicator">
                                             <span class="aq-media-dot active"></span>
@@ -2074,7 +2074,7 @@ font-size:15px;
                                     @endif
 
                                     <div class="aq-product-brand-badge">
-                                        <img src="{{ $newArrival->display_image }}" alt="{{ $newArrival->name }}" />
+                                        <img src="{{ $newArrival->display_image }}" alt="{{ $newArrival->name }}" loading="lazy" decoding="async" />
                                     </div>
 
                                     <div class="aq-product-actions">
@@ -2119,10 +2119,7 @@ font-size:15px;
 
                                     </div>
                                    @php
-    $listingAttributes = \App\Models\CategoryAttribute::where('category_id', $newArrival->category_id)
-        ->where('show_on_listing', 1)
-        ->pluck('attribute_id')
-        ->toArray();
+                                       $listingAttributes = $listingAttributeMap[$newArrival->category_id] ?? [];
 
     $listingValues = $newArrival->attributeValues
         ->whereIn('attribute_id', $listingAttributes);
@@ -2187,8 +2184,8 @@ font-size:15px;
                             $otherImages = $relatedProduct->images
                                 ->where('is_default', 0)
                                 ->values();
-                                 $relatedStock = $relatedProduct->variants->count()
-        ? $relatedProduct->variants->where('type', 'stock')->sum('stock')
+        $relatedStock = $relatedProduct->variants_total
+        ? (int) $relatedProduct->stock_total
         : $relatedProduct->stock;
                         @endphp
 
@@ -2198,17 +2195,16 @@ font-size:15px;
                                     <div class="aq-product-media-wrapper">
 
                                         <img src="{{ $relatedProduct->display_image }}" class="aq-product-card-img primary-img"
-                                            alt="{{ $relatedProduct->name }}" />
+     alt="{{ $relatedProduct->name }}" loading="lazy" decoding="async" />
 
-                                        <img src="{{ isset($otherImages[0]) ? asset('storage/' . $otherImages[0]->image) : $relatedProduct->display_image }}"
-                                            class="secondary-img" alt="{{ $relatedProduct->name }}" />
+                                      <img src="{{ isset($otherImages[0]) ? asset('storage/' . ($otherImages[0]->thumb ?? $otherImages[0]->image)) : $relatedProduct->display_image }}"
+    class="secondary-img" alt="{{ $relatedProduct->name }}" loading="lazy" decoding="async" />
 
-                                        <img src="{{ isset($otherImages[1]) ? asset('storage/' . $otherImages[1]->image) : $relatedProduct->display_image }}"
-                                            class="tertiary-img" alt="{{ $relatedProduct->name }}" />
+<img src="{{ isset($otherImages[1]) ? asset('storage/' . ($otherImages[1]->thumb ?? $otherImages[1]->image)) : $relatedProduct->display_image }}"
+    class="tertiary-img" alt="{{ $relatedProduct->name }}" loading="lazy" decoding="async" />
 
                                         <video src="{{ asset('assets/img/corporate/reals_video.mp4') }}"
-                                            class="aq-product-card-video" muted loop playsinline>
-                                        </video>
+    class="aq-product-card-video" muted loop playsinline preload="none"></video>
 
                                         <div class="aq-product-media-indicator">
                                             <span class="aq-media-dot active"></span>
@@ -2227,7 +2223,7 @@ font-size:15px;
                                     @endif
 
                                     <div class="aq-product-brand-badge">
-                                        <img src="{{ $relatedProduct->display_image }}" alt="{{ $relatedProduct->name }}" />
+                                        <img src="{{ $relatedProduct->display_image }}" alt="{{ $relatedProduct->name }}" loading="lazy" decoding="async" />
                                     </div>
 
                                     <div class="aq-product-actions">
@@ -2273,10 +2269,7 @@ font-size:15px;
 
                                         </div>
                                        @php
-    $listingAttributes = \App\Models\CategoryAttribute::where('category_id', $relatedProduct->category_id)
-        ->where('show_on_listing', 1)
-        ->pluck('attribute_id')
-        ->toArray();
+      $listingAttributes = $listingAttributeMap[$relatedProduct->category_id] ?? [];
 
     $listingValues = $relatedProduct->attributeValues
         ->whereIn('attribute_id', $listingAttributes);
@@ -3000,8 +2993,8 @@ $(document).on('click', '.variant-option', function () {
         $('#variant-thumbs-container').append(`
             <div class="aq-gallery-thumb-item variant-thumb ${index === 0 ? 'active' : ''}"
                  onclick="document.getElementById('variant-main-${index}').scrollIntoView({behavior:'smooth', block:'center'})">
-                <img src="${thumbSrc}" alt="">
-            </div>
+                <img src="${thumbSrc}" alt="" loading="lazy" decoding="async">
+                            </div>
         `);
 
         $('#variant-images-container').append(`
@@ -3010,8 +3003,10 @@ $(document).on('click', '.variant-option', function () {
                 <button type="button" class="aq-gallery-zoom-btn" aria-label="Open fullscreen image" data-index="${index}">
                     <i class="fa-solid fa-magnifying-glass-plus"></i> <span>Zoom</span>
                 </button>
-                <img src="${mainSrc}"
+                 <img src="${mainSrc}"
                      class="aq-gallery-main-img"
+                     ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
+                     decoding="async"
                      alt="{{ $product->name }}">
             </div>
         `);

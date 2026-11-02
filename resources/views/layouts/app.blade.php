@@ -52,16 +52,16 @@
     {{-- JSON-LD Structured Data --}}
     @if(!empty($seoData['jsonLd']))
         <script type="application/ld+json">
-                                        {!! json_encode($seoData['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-                                    </script>
+                                                                        {!! json_encode($seoData['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+                                                                    </script>
     @endif
 
     {{-- JSON-LD BreadcrumbList (separate schema block — search engines expect this apart from Product/Article/etc.)
     --}}
     @if(!empty($seoData['breadcrumbJsonLd']))
         <script type="application/ld+json">
-                                        {!! json_encode($seoData['breadcrumbJsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-                                    </script>
+                                                                        {!! json_encode($seoData['breadcrumbJsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+                                                                    </script>
     @endif
 
 
@@ -101,6 +101,206 @@
 
 
     @include('layouts.tracking-head')
+
+    <style>
+        .custom-search-suggestions {
+            background: #ffffff;
+            width: 100vw;
+            position: fixed;
+            z-index: 99999;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            padding: 30px 0;
+            display: none;
+            border: 1px solid #eaeaea;
+            border-top: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .aq-search-input-wrap:focus-within .custom-search-suggestions {}
+
+        .custom-search-suggestions .cs-container {
+            display: flex;
+            gap: 40px;
+            text-align: left;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 10%;
+        }
+
+        .custom-search-suggestions .cs-left {
+            flex: 0 0 28%;
+        }
+
+        .custom-search-suggestions .cs-heading {
+            font-size: 12px;
+            color: #888;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .custom-search-suggestions .cs-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .custom-search-suggestions .cs-list li {
+            font-size: 14px;
+            color: #333;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .custom-search-suggestions .cs-list li:hover {
+            color: #000;
+        }
+
+        .custom-search-suggestions .cs-list li strong {
+            font-weight: 700;
+            color: #000;
+        }
+
+        .custom-search-suggestions .cs-right {
+            flex: 1;
+            min-width: 0;
+            /* Prevents flex blowout on mobile */
+        }
+
+        .custom-search-suggestions .cs-tabs {
+            display: flex;
+            gap: 35px;
+            border-bottom: 1px solid #eaeaea;
+            margin-bottom: 35px;
+        }
+
+        .custom-search-suggestions .cs-tab {
+            font-size: 12px;
+            color: #888;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .custom-search-suggestions .cs-tab.active {
+            color: #000;
+        }
+
+        .custom-search-suggestions .cs-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #000;
+        }
+
+        .custom-search-suggestions .cs-products-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .custom-search-suggestions .cs-product {
+            text-align: center;
+            position: relative;
+            padding: 15px 5px;
+        }
+
+        .custom-search-suggestions .cs-product-title {
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .custom-search-suggestions .cs-product-price {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .custom-search-suggestions .cs-old-price {
+            text-decoration: line-through;
+            color: #aaa;
+            margin-left: 8px;
+        }
+
+        .custom-search-suggestions .cs-save-badge {
+            position: absolute;
+            top: -15px;
+            right: 15px;
+            background: #2a2a2a;
+            color: #fff;
+            font-size: 10px;
+            padding: 4px 10px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .custom-search-suggestions .cs-view-all-wrapper {
+            text-align: center;
+        }
+
+        .custom-search-suggestions .cs-view-all-btn {
+            display: inline-block;
+            background: #c98f9d;
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 35px;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .custom-search-suggestions .cs-view-all-btn:hover {
+            background: #b07886;
+            color: #fff;
+        }
+
+        /* Mobile Responsive Design */
+        @media (max-width: 768px) {
+            .custom-search-suggestions {
+                padding: 20px 0;
+            }
+
+            .custom-search-suggestions .cs-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .custom-search-suggestions .cs-left {
+                flex: 0 0 auto;
+            }
+
+            .custom-search-suggestions .cs-products-row {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 25px;
+                padding-bottom: 0;
+            }
+
+            .custom-search-suggestions .aq-product-img {
+                height: 180px !important;
+            }
+
+            .custom-search-suggestions .aq-product-content h4 a {
+                font-size: 12px !important;
+            }
+        }
+    </style>
 
 </head>
 
@@ -144,354 +344,6 @@
         </svg>
     </div>
     <!-- back to top end -->
-
-    <!-- search area -->
-    <div class="aq-search-wrap aq-search-area">
-        <div class="aq-search-close">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path d="M12.75 0.75L0.75 12.75M0.75 0.75L12.75 12.75" stroke="currentcolor" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-        </div>
-        <div class="aq-search-inner-wrap">
-            <div class="container">
-                <div class="row">
-                    <div class="col-xl-12">
-                        <div class="aq-search-input p-relative mb-60">
-                            <div>
-                                <div class="aq-search-input-wrap">
-                                    <input type="text" class="searchInput" name="q"
-                                        placeholder="Search Suites, Kurta, Ethnic wears..." />
-
-                                    <button type="submit" class="aq-search-btn">
-                                        <i class="fa-solid fa-magnifying-glass"></i>
-                                    </button>
-
-                                    <div class="searchSuggestions search-suggestions custom-search-suggestions">
-                                        <div class="cs-container">
-                                            <div class="cs-left">
-                                                <h5 class="cs-heading">SUGGESTIONS</h5>
-                                                <ul class="cs-list">
-                                                    <li>blue <strong>kurta</strong> set</li>
-                                                    <li><strong>kurta</strong></li>
-                                                    <li>mens <strong>kurta</strong></li>
-                                                    <li>chikankari <strong>kurta</strong></li>
-                                                    <li><strong>kurta</strong> set</li>
-                                                    <li>pink mul chanderi chikankari <strong>kurta</strong></li>
-                                                    <li>mukaish <strong>kurta</strong></li>
-                                                    <li>kamdani <strong>kurta</strong></li>
-                                                </ul>
-                                            </div>
-
-                                            <div class="cs-right">
-                                                <div class="cs-tabs">
-                                                    <div class="cs-tab active">PRODUCTS</div>
-                                                    <div class="cs-tab">COLLECTIONS</div>
-                                                </div>
-
-                                                <div class="cs-products-row">
-                                                    <div class="cs-product">
-                                                        <div class="cs-product-title">GREY MUL CHANDERI STRAIGHT ...
-                                                        </div>
-                                                        <div class="cs-product-price">MRP ₹ 12,000.00</div>
-                                                    </div>
-                                                    <div class="cs-product">
-                                                        <div class="cs-product-title">ROSE PINK TISSUE CHIKANKARI...
-                                                        </div>
-                                                        <div class="cs-product-price">MRP ₹ 21,000.00</div>
-                                                    </div>
-                                                    <!-- Product 3 -->
-                                                    <div class="cs-product">
-                                                        <div class="cs-save-badge">SAVE ₹9,000.00</div>
-                                                        <div class="cs-product-title">CREAM MUL CHANDERI CHIKANKA...
-                                                        </div>
-                                                        <div class="cs-product-price">MRP ₹ 16,000.00 <span
-                                                                class="cs-old-price">MRP ₹ 25,000.00</span></div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="cs-view-all-wrapper">
-                                                    <a href="#" class="cs-view-all-btn">VIEW ALL RESULTS</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <style>
-                                        .custom-search-suggestions {
-                                            background: #ffffff;
-                                            width: 100vw;
-                                            position: fixed;
-                                            z-index: 99999;
-                                            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-                                            padding: 30px 0;
-                                            display: none;
-                                            border: 1px solid #eaeaea;
-                                            border-top: none;
-                                            font-family: 'Inter', sans-serif;
-                                        }
-
-                                        .aq-search-input-wrap:focus-within .custom-search-suggestions {}
-
-                                        .custom-search-suggestions .cs-container {
-                                            display: flex;
-                                            gap: 40px;
-                                            text-align: left;
-                                            max-width: 1200px;
-                                            width: 100%;
-                                            margin: 0 auto;
-                                            padding: 0 10%;
-                                        }
-
-                                        .custom-search-suggestions .cs-left {
-                                            flex: 0 0 28%;
-                                        }
-
-                                        .custom-search-suggestions .cs-heading {
-                                            font-size: 12px;
-                                            color: #888;
-                                            letter-spacing: 1px;
-                                            text-transform: uppercase;
-                                            border-bottom: 1px solid #eaeaea;
-                                            padding-bottom: 12px;
-                                            margin-bottom: 20px;
-                                            font-weight: 500;
-                                        }
-
-                                        .custom-search-suggestions .cs-list {
-                                            list-style: none;
-                                            padding: 0;
-                                            margin: 0;
-                                        }
-
-                                        .custom-search-suggestions .cs-list li {
-                                            font-size: 14px;
-                                            color: #333;
-                                            padding: 8px 0;
-                                            cursor: pointer;
-                                        }
-
-                                        .custom-search-suggestions .cs-list li:hover {
-                                            color: #000;
-                                        }
-
-                                        .custom-search-suggestions .cs-list li strong {
-                                            font-weight: 700;
-                                            color: #000;
-                                        }
-
-                                        .custom-search-suggestions .cs-right {
-                                            flex: 1;
-                                            min-width: 0;
-                                            /* Prevents flex blowout on mobile */
-                                        }
-
-                                        .custom-search-suggestions .cs-tabs {
-                                            display: flex;
-                                            gap: 35px;
-                                            border-bottom: 1px solid #eaeaea;
-                                            margin-bottom: 35px;
-                                        }
-
-                                        .custom-search-suggestions .cs-tab {
-                                            font-size: 12px;
-                                            color: #888;
-                                            letter-spacing: 1px;
-                                            text-transform: uppercase;
-                                            padding-bottom: 12px;
-                                            cursor: pointer;
-                                            font-weight: 600;
-                                            position: relative;
-                                        }
-
-                                        .custom-search-suggestions .cs-tab.active {
-                                            color: #000;
-                                        }
-
-                                        .custom-search-suggestions .cs-tab.active::after {
-                                            content: '';
-                                            position: absolute;
-                                            bottom: -1px;
-                                            left: 0;
-                                            width: 100%;
-                                            height: 2px;
-                                            background: #000;
-                                        }
-
-                                        .custom-search-suggestions .cs-products-row {
-                                            display: grid;
-                                            grid-template-columns: repeat(3, 1fr);
-                                            gap: 20px;
-                                            margin-bottom: 50px;
-                                        }
-
-                                        .custom-search-suggestions .cs-product {
-                                            text-align: center;
-                                            position: relative;
-                                            padding: 15px 5px;
-                                        }
-
-                                        .custom-search-suggestions .cs-product-title {
-                                            font-size: 13px;
-                                            color: #333;
-                                            margin-bottom: 8px;
-                                            font-weight: 500;
-                                            line-height: 1.4;
-                                        }
-
-                                        .custom-search-suggestions .cs-product-price {
-                                            font-size: 13px;
-                                            color: #666;
-                                        }
-
-                                        .custom-search-suggestions .cs-old-price {
-                                            text-decoration: line-through;
-                                            color: #aaa;
-                                            margin-left: 8px;
-                                        }
-
-                                        .custom-search-suggestions .cs-save-badge {
-                                            position: absolute;
-                                            top: -15px;
-                                            right: 15px;
-                                            background: #2a2a2a;
-                                            color: #fff;
-                                            font-size: 10px;
-                                            padding: 4px 10px;
-                                            letter-spacing: 1px;
-                                            font-weight: 600;
-                                        }
-
-                                        .custom-search-suggestions .cs-view-all-wrapper {
-                                            text-align: center;
-                                        }
-
-                                        .custom-search-suggestions .cs-view-all-btn {
-                                            display: inline-block;
-                                            background: #c98f9d;
-                                            color: #fff;
-                                            text-decoration: none;
-                                            padding: 14px 35px;
-                                            font-size: 12px;
-                                            letter-spacing: 1.5px;
-                                            text-transform: uppercase;
-                                            font-weight: 500;
-                                            transition: background 0.3s ease;
-                                        }
-
-                                        .custom-search-suggestions .cs-view-all-btn:hover {
-                                            background: #b07886;
-                                            color: #fff;
-                                        }
-
-                                        /* Mobile Responsive Design */
-                                        @media (max-width: 768px) {
-                                            .custom-search-suggestions {
-                                                padding: 20px 0;
-                                            }
-
-                                            .custom-search-suggestions .cs-container {
-                                                flex-direction: column;
-                                                gap: 20px;
-                                            }
-
-                                            .custom-search-suggestions .cs-left {
-                                                flex: 0 0 auto;
-                                            }
-
-                                            .custom-search-suggestions .cs-products-row {
-                                                display: grid;
-                                                grid-template-columns: repeat(2, 1fr);
-                                                gap: 10px;
-                                                margin-bottom: 25px;
-                                                padding-bottom: 0;
-                                            }
-
-                                            .custom-search-suggestions .aq-product-img {
-                                                height: 180px !important;
-                                            }
-
-                                            .custom-search-suggestions .aq-product-content h4 a {
-                                                font-size: 12px !important;
-                                            }
-                                        }
-                                    </style>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-xl-3">
-                        <div class="aq-search-cat-wrap mb-30">
-                            <h4 class="aq-search-cat-title mb-35">Popular Searches</h4>
-                            <div class="aq-search-cat">
-                                @foreach($popularCategories as $category)
-                                    <a href="{{ route('products.listing', $category->slug) }}">
-                                        {{ $category->name }}
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-9">
-                        <div class="aq-search-product mb-30">
-
-                            <h4 class="aq-search-cat-title mb-35">
-                                Recently Viewed Products
-                            </h4>
-
-                            <div class="row row-cols-xl-4 row-cols-lg-4 row-cols-md-2 row-cols-sm-2 row-cols-1">
-
-                                @forelse($recentProducts as $product)
-
-                                    <div class="col">
-                                        <div class="aq-product-item aq-product-main mb-40" data-lazy="true">
-                                            <div class="aq-product-thumb aq-img-hover-wrap p-relative">
-                                                <a href="{{ route('product.details', $product->slug) }}">
-                                                    <img class="lazyload aq-product-img" src="{{ $product->display_image }}"
-                                                        alt="{{ $product->name }}" loading="lazy" />
-                                                    <img class="aq-img-hover lazyload" src="{{ $product->display_image }}"
-                                                        alt="{{ $product->name }}" loading="lazy" />
-                                                </a>
-                                            </div>
-                                            <div class="aq-product-content">
-                                                <span class="aqf-product-3-category">Premium Collections</span>
-                                                <h4 class="aq-product-title mb-5">
-                                                    <a
-                                                        href="{{ route('product.details', $product->slug) }}">{{ $product->name }}</a>
-                                                </h4>
-                                                <div class="aq-product-price">
-                                                    @if($product->is_sold_out)
-                                                        <span class="aq-product-new-price"
-                                                            style="color:#b3261e;font-weight:700;">Sold Out</span>
-                                                    @else
-                                                        <ins><span
-                                                                class="aq-product-new-price">₹{{ number_format($product->price, 2) }}</span></ins>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-
-                                @empty
-
-                                    <div class="col-12">
-                                        <p>No recently viewed products found.</p>
-                                    </div>
-
-                                @endforelse
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- search area -->
 
     <!-- Cartmini area -->
     <div class="aq-cartmini-area aq-cartmini-active d-flex flex-column justify-content-between">
@@ -1008,8 +860,7 @@
                     <a href="{{ route('wishlist.index') }}">
                         <div class="aq-bottom-menu-item">
                             <button class="p-relative">
-                                <span
-                                    class="count-box wishlist-count">{{ \App\Models\Wishlist::current()->count() }}</span>
+                                <span class="count-box wishlist-count">{{ count($wishlistIds) }}</span>
                                 <i>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="15" viewBox="0 0 18 15"
                                         fill="none">
@@ -1201,7 +1052,7 @@
                                             style="position: relative; background: transparent; border: none; padding: 0;">
                                             <span class="count-box wishlist-count"
                                                 style="background: #c98f9d; color: #fff;">
-                                                {{ \App\Models\Wishlist::current()->count() }}
+                                                {{ count($wishlistIds) }}
                                             </span>
                                             <i>
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20"
@@ -1636,7 +1487,7 @@
 
                         <div class="aq-drawer-secure-note">
                             <i class="fa-solid fa-shield-halved"></i>
-                            <span>Bulk pricing available. Quick response guaranteed.<span>
+                            <span>Bulk pricing available. Quick response guaranteed.</span>
                         </div>
 
                     </div>
@@ -2335,7 +2186,7 @@
 
 
     <!-- JS here (Optimized & Minified) -->
-    <script src="{{ asset('assets/js/vendor/jquery.min.js') }}" defer></script>
+    <script src="{{ asset('assets/js/vendor/jquery.min.js') }}"></script>
     <script src="{{ asset('assets/js/bootstrap-bundle.min.js') }}" defer></script>
     <script src="{{ asset('assets/js/swiper-bundle.min.js') }}" defer></script>
     <script src="{{ asset('assets/js/magnific-popup.min.js') }}" defer></script>
@@ -2348,9 +2199,36 @@
     <script src="{{ asset('assets/js/ajax-form.min.js') }}" defer></script>
     <script src="{{ asset('assets/js/main.min.js') }}" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="https://www.google.com/recaptcha/api.js" defer></script>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var targets = document.querySelectorAll('.g-recaptcha');
+            if (!targets.length) return;
+            var loaded = false;
 
+            function load() {
+                if (loaded) return;
+                loaded = true;
+                var s = document.createElement('script');
+                s.src = 'https://www.google.com/recaptcha/api.js';
+                s.async = true;
+                s.defer = true;
+                document.head.appendChild(s);
+            }
+
+            window.loadRecaptcha = load;
+            if (!('IntersectionObserver' in window)) { load(); return; }
+
+            var io = new IntersectionObserver(function (entries) {
+                if (entries.some(function (e) { return e.isIntersecting; })) {
+                    load();
+                    io.disconnect();
+                }
+            }, { rootMargin: '300px' });
+
+            targets.forEach(function (t) { io.observe(t); });
+        });
+    </script>
 
     @if(session('success_general'))
         <script>
@@ -2441,7 +2319,7 @@
                     }
                 }
 
-
+                if (window.loadRecaptcha) window.loadRecaptcha();
                 drawerWrap.classList.add('active');
                 document.body.style.overflow = "hidden";
             };
@@ -2534,9 +2412,17 @@
 
             let searchRequest = null;
 
-            $(document).on('keyup', '.searchInput', function () {
+            let searchTimer = null;
 
-                let input = $(this);
+            $(document).on('keyup', '.searchInput', function () {
+                const el = this;
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () { runSearch(el); }, 350);
+            });
+
+            function runSearch(el) {
+
+                let input = $(el);
                 let query = input.val().trim();
 
                 let suggestionsBox = input
@@ -2733,7 +2619,7 @@
                         }
                     }
                 });
-            });
+            }
 
             $(window).on('scroll', function () {
                 $('.searchSuggestions.custom-search-suggestions').hide();

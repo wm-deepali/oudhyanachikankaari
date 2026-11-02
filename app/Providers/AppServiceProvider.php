@@ -6,6 +6,7 @@ use App\Models\Wishlist;
 use Illuminate\Support\ServiceProvider;
 use App\Models\Cart;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Cache;
 use App\Models\DynamicPage;
 use App\Models\Announcement;
 use App\Models\Collection;
@@ -13,166 +14,94 @@ use App\Models\GiftingOccasion;
 use App\Models\Category;
 use App\Models\Attribute;
 use App\Models\GoogleSetting;
+use App\Models\Product;
+use App\Models\Setting;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot()
     {
         View::composer('*', function ($view) {
 
- if (auth('customer')->check()) {
+            // Ye closure har view par chalta hai, par `static` ki wajah se
+            // asli kaam request me sirf EK baar hota hai.
+            static $shared = null;
 
-                  $cart = Cart::with([
-                'items.product.images',
-                'items'
-            ])
-                ->where('user_id', auth('customer')->id())
-                ->first();
+            if ($shared === null) {
 
-        } else {
-  $sessionId = session()->getId();
-             $cart = Cart::with([
-                'items.product.images',
-                'items'
-            ])
-                ->where('session_id', $sessionId)
-                ->first();
-        }
-      
+                // ── Sabke liye same data: 10 min cache ──────────────────
+                $catalog = Cache::remember('layout_shared_v1', 600, function () {
+                    return [
+                        'announcements' => Announcement::where('status', 1)->latest()->get(),
 
-            $count = $cart ? $cart->items->count() : 0;
+                        'headerCollections' => Collection::where('status', 1)
+                            ->orderBy('sort_order')->get(),
 
-            $announcements = Announcement::where('status', 1)
-                ->latest()
-                ->get();
+                        'navbarCollections' => Collection::where('status', 1)
+                            ->where('show_in_navbar', 1)
+                            ->orderBy('sort_order')->get(),
 
-          $collections = Collection::where('status', 1)
-    ->orderBy('sort_order')
-    ->get();
+                        'headerOccasions' => GiftingOccasion::where('status', 1)->get(),
 
-$navbarCollections = Collection::where('status', 1)
-    ->where('show_in_navbar', 1)
-    ->orderBy('sort_order')
-    ->get();
+                        'menuCategories' => Category::whereNull('parent_id')
+                            ->where('status', 1)
+                            ->orderBy('sort_order')->get(),
 
-            $headerOccasions = GiftingOccasion::where('status', 1)
-                ->get();
+                        'headerAttributes' => Attribute::with('values')
+                            ->where('show_in_navbar', 1)
+                            ->where('status', 1)->get(),
 
-            $menuCategories = Category::whereNull('parent_id')
-                ->where('status', 1)
-                ->orderBy('sort_order')
-                ->get();
+                        'navbarCategories' => Category::with(['children' => function ($q) {
+                                $q->where('status', 1)
+                                    ->where('show_in_navbar', 1)
+                                    ->orderBy('sort_order');
+                            }])
+                            ->whereNull('parent_id')
+                            ->where('status', 1)
+                            ->where('show_in_navbar', 1)
+                            ->orderBy('sort_order')->get(),
 
-            $headerAttributes = Attribute::with('values')
-                ->where('show_in_navbar', 1)
-                ->where('status', 1)
-                ->get();
+                        'general' => Setting::first(),
 
-            $navbarCategories = Category::with([
-                'children' => function ($q) {
-                    $q->where('status', 1)
-                        ->where('show_in_navbar', 1)
-                        ->orderBy('sort_order');
+                        'googleSetting' => GoogleSetting::current(),
+
+                        'footerPages' => DynamicPage::where('status', 1)->get(),
+                    ];
+                });
+
+                // ── User/session specific: cache NAHI karna ─────────────
+                if (auth('customer')->check()) {
+                    $cart = Cart::with(['items.product.images'])
+                        ->where('user_id', auth('customer')->id())
+                        ->first();
+                } else {
+                    $cart = Cart::with(['items.product.images'])
+                        ->where('session_id', session()->getId())
+                        ->first();
                 }
-            ])
-                ->whereNull('parent_id')
-                ->where('status', 1)
-                ->where('show_in_navbar', 1)
-                ->orderBy('sort_order')
-                ->get();
 
-            $general = \App\Models\Setting::first();
+                $wishlistIds = Wishlist::current()
+                    ->where(function ($query) {
+                        $query->whereNull('expires_at')
+                            ->orWhere('expires_at', '>', now());
+                    })
+                    ->pluck('product_id')
+                    ->toArray();
 
-              $wishlistIds = Wishlist::current()
-            ->where(function ($query) {
-                $query->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now());
-            })
-            ->pluck('product_id')
-            ->toArray();
-            
-             $googleSetting = GoogleSetting::current(); // 👈 new
-             
-            //  dd($googleSetting->toArray());
-             
-            $view->with(
-                [
-                    'globalCartCount' => $count,
-                    'miniCart' => $cart,
-                    'announcements' => $announcements,
-                    'headerCollections' => $collections,
-'navbarCollections' => $navbarCollections,
-                    'headerOccasions' => $headerOccasions,
-                    'menuCategories' => $menuCategories,
-                    'headerAttributes' => $headerAttributes,
-                    'navbarCategories' => $navbarCategories,
-                    'general' => $general,
-                    'wishlistIds' => $wishlistIds,
-                    'googleSetting' => $googleSetting, // 👈 new
-                ]
-            );
+                $shared = $catalog + [
+                    'globalCartCount' => $cart ? $cart->items->count() : 0,
+                    'miniCart'        => $cart,
+                    'wishlistIds'     => $wishlistIds,
+                    'wishlistCount'   => Wishlist::where('session_id', session()->getId())->count(),
+                ];
+            }
+
+            $view->with($shared);
         });
-
-
-        View::composer('*', function ($view) {
-
-            $pages = DynamicPage::where('status', 1)->get();
-
-            $view->with('footerPages', $pages);
-        });
-
-        View::composer('*', function ($view) {
-
-            $popularCategories = \App\Models\Category::where('status', 1)
-                ->where('is_popular', 1)
-                ->whereNull('parent_id')
-                ->take(4)->get();
-
-            $view->with(
-                'popularCategories',
-                $popularCategories
-            );
-
-        });
-
-
-        View::composer('*', function ($view) {
-
-            $wishlistCount = \App\Models\Wishlist::where(
-                'session_id',
-                session()->getId()
-            )->count();
-            $view->with(
-                'wishlistCount',
-                $wishlistCount
-            );
-        });
-
-        View::composer('*', function ($view) {
-
-            $recentProducts = \App\Models\Product::latest()
-                ->where('status', 1)
-                ->take(4)
-                ->get();
-
-
-            $view->with(
-                'recentProducts',
-                $recentProducts
-            );
-
-        });
-
     }
 }

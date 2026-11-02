@@ -408,7 +408,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Admin Settings routes
         Route::view('/admin-setting/whatsapp', 'admin.admin-setting.whatsapp')->name('admin-setting.whatsapp');
         Route::view('/admin-setting/sms-api', 'admin.admin-setting.sms-api')->name('admin-setting.sms-api');
-        Route::view('/admin-setting/google-setting', 'admin.admin-setting.google-setting')->name('admin-setting.google-setting');
         Route::view('/admin-setting/delivery-setting', 'admin.admin-setting.delivery-setting')->name('admin-setting.delivery-setting');
         Route::view('/security/system-logs', 'admin.security.system-logs')->name('security.system-logs');
         Route::view('/security/security-settings', 'admin.security.security-settings')->name('security.security-settings');

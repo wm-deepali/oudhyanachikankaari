@@ -36,6 +36,7 @@ use App\Models\CategoryAttribute;
 use App\Models\CouponEnquiry;
 use App\Models\DynamicPage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 class FrontController extends Controller
 {
@@ -689,9 +690,10 @@ class FrontController extends Controller
             'subcategory',
             'occasions',
             'collections',
-
             'attributeValues.attribute',
             'attributeValues.value',
+            'videos',
+            'addons',
 
             'variants' => function ($q) {
                 $q->with([
@@ -706,7 +708,6 @@ class FrontController extends Controller
 
         $newArrivals = Product::with([
             'images',
-            'variants',
             'category',
             'subcategory',
             'collections',
@@ -717,11 +718,12 @@ class FrontController extends Controller
             ->where('id', '!=', $product->id)
             ->latest()
             ->take(4)
+            ->withCount('variants as variants_total')
+            ->withSum(['variants as stock_total' => fn($q) => $q->where('type', 'stock')], 'stock')
             ->get();
 
         $relatedProducts = Product::with([
             'images',
-            'variants',
             'category',
             'subcategory',
             'collections',
@@ -742,7 +744,18 @@ class FrontController extends Controller
                 }
             })
             ->take(4)
+            ->withCount('variants as variants_total')
+            ->withSum(['variants as stock_total' => fn($q) => $q->where('type', 'stock')], 'stock')
             ->get();
+
+        $listingAttributeMap = CategoryAttribute::whereIn(
+            'category_id',
+            $newArrivals->pluck('category_id')->merge($relatedProducts->pluck('category_id'))->unique()
+        )
+            ->where('show_on_listing', 1)
+            ->get()
+            ->groupBy('category_id')
+            ->map(fn($rows) => $rows->pluck('attribute_id')->all());
 
         // ── Category-level dependency flags (price/image/stock/sku) ──────────
         // Variant attribute-values only exist per attribute, but whether an
@@ -904,14 +917,16 @@ class FrontController extends Controller
                     'mrp' => $variant->mrp,
                     'stock' => $variant->stock,
                     'image' => $variant->image,
-                    'images' => $variant->images
-                        ->sortByDesc('is_default')
-                        ->map(fn($img) => [
-                            'image' => $img->image,
-                            'thumb' => $img->thumb ?? $img->image,
-                        ])
-                        ->values()
-                        ->toArray(),
+                    'images' => $type === 'image'
+                        ? $variant->images
+                            ->sortByDesc('is_default')
+                            ->map(fn($img) => [
+                                'image' => $img->image,
+                                'thumb' => $img->thumb ?? $img->image,
+                            ])
+                            ->values()
+                            ->toArray()
+                        : [],
                     'sku' => $variant->sku,
                 ];
             }
@@ -924,24 +939,29 @@ class FrontController extends Controller
             ->latest()
             ->paginate(5);
 
-        $avgRating = round($product->approvedReviews()->avg('rating') ?? 0, 1);
-        $reviewsCount = $product->approvedReviews()->count();
+        $reviewStats = $product->approvedReviews()
+            ->selectRaw('COUNT(*) as c, AVG(rating) as a')
+            ->first();
+        $avgRating = round($reviewStats->a ?? 0, 1);
+        $reviewsCount = (int) ($reviewStats->c ?? 0);
 
         $setting = Setting::first();
 
-        $activeCoupons = \App\Models\Coupon::where('status', 1)
-            ->where(function ($q) {
-                $q->whereNull('start_date')->orWhere('start_date', '<=', now());
-            })
-            ->where(function ($q) {
-                $q->whereNull('end_date')->orWhere('end_date', '>=', now());
-            })
-            ->where(function ($q) {
-                $q->whereNull('usage_limit')
-                    ->orWhereColumn('used_count', '<', 'usage_limit');
-            })
-            ->orderByDesc('discount_value')
-            ->get(['code', 'discount_type', 'discount_value', 'minimum_order_amount', 'maximum_discount', 'minimum_order_quantity']);
+        $activeCoupons = Cache::remember('active_coupons', 300, function () {
+            return \App\Models\Coupon::where('status', 1)
+                ->where(function ($q) {
+                    $q->whereNull('start_date')->orWhere('start_date', '<=', now());
+                })
+                ->where(function ($q) {
+                    $q->whereNull('end_date')->orWhere('end_date', '>=', now());
+                })
+                ->where(function ($q) {
+                    $q->whereNull('usage_limit')
+                        ->orWhereColumn('used_count', '<', 'usage_limit');
+                })
+                ->orderByDesc('discount_value')
+                ->get(['code', 'discount_type', 'discount_value', 'minimum_order_amount', 'maximum_discount', 'minimum_order_quantity']);
+        });
 
         // Pixel/GA view_item event — rendered as an inline script tag on the product-detail view
         $viewItemScript = \App\Services\Tracking\PixelTracker::viewItemScript($product);
@@ -958,7 +978,8 @@ class FrontController extends Controller
             'reviewsCount',
             'setting',
             'activeCoupons',
-            'viewItemScript' // 👈 new
+            'viewItemScript',
+            'listingAttributeMap'
         ));
     }
 
