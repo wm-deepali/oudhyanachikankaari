@@ -16,239 +16,334 @@
         ? $stockVariants->sum('stock')
         : $product->stock;
 @endphp
-
-    <style>
+<style>
 .qty-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
-        
-        .aq-preloader-logo img {
+
+.aq-preloader-logo img {
     width: 66px;
     position: absolute;
     top: 72px;
     inset-inline-start: 0;
-    /* width: 100%; */
     left: 38px;
 }
-        /* ── Video gallery thumb (play icon overlay) ───────────────── */
-        .aq-gallery-thumb-video { position: relative; cursor: pointer; }
-        .aq-thumb-play-icon {
-            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-            background: rgba(0,0,0,.35); color: #fff; font-size: 14px; border-radius: inherit;
-        }
-        #aqMainProductVideo { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 
-        /* ── Size chart trigger ─────────────────────────────────────── */
-        .aq-size-chart-link {
-            background: transparent; border: none; padding: 0; font-size: 12.5px; font-weight: 600;
-            color: #b5904a; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-            text-decoration: underline;
-        }
-        .aq-size-chart-link:hover { opacity: .8; }
-        #sizeChartModal .modal-body { text-align: center; padding: 20px; }
-        #sizeChartModal .modal-body img { max-width: 100%; border-radius: 8px; }
-
-        /* ── Variant control types ─────────────────────────────────── */
-        .aq-color-swatch {
-            min-width: 50px;
-            min-height: 50px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            background: #fff;
-            padding: 2px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-        .aq-color-swatch-inner {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: block;
-        }
-
-    .aq-color-swatch.active {
-    border-color: #c98f9d;
-    box-shadow: 0 0 0 2px rgb(181 74 132 / 25%);
+/* ══════════════════════════════════════════════
+   SECTION BACKGROUNDS
+   ══════════════════════════════════════════════ */
+.aq-product-details-area {
+    background-color: #fff;
 }
-    
-    
-        .aq-image-swatch {
-            border: 1px solid #e5e5e5; border-radius: 6px; padding: 3px; cursor: pointer;
-            background: #fff; display: inline-flex;
-        }
-        .aq-image-swatch img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; }
-        .aq-image-swatch.active { border-color: #b5904a; box-shadow: 0 0 0 2px rgba(181,144,74,.25); }
+.aq-new-arrivals-section {
+    background-color: #fff;
+}
 
-        .aq-radio-option {
-            display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-            padding: 6px 12px; border: 1px solid #e5e5e5; border-radius: 20px;
-        }
-        .aq-radio-option.active { border-color: #b5904a; background: rgba(181,144,74,.08); }
+/* ── Video gallery thumb (play icon overlay) ───────────────── */
+.aq-gallery-thumb-video { position: relative; cursor: pointer; }
+.aq-thumb-play-icon {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.35); color: #fff; font-size: 14px; border-radius: inherit;
+}
+#aqMainProductVideo { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 
-        .aq-size-dropdown { max-width: 260px; }
+/* ── Size chart trigger ─────────────────────────────────────── */
+.aq-size-chart-link {
+    background: transparent; border: none; padding: 0; font-size: 12.5px; font-weight: 600;
+    color: #b5904a; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    text-decoration: underline;
+}
+.aq-size-chart-link:hover { opacity: .8; }
+#sizeChartModal .modal-body { text-align: center; padding: 20px; }
+#sizeChartModal .modal-body img { max-width: 100%; border-radius: 8px; }
 
-        /* ── Required-variant validation ───────────────────────────── */
-        .aq-variant-error {
-            display: none;
-            margin-top: 8px;
-            font-size: 12.5px;
-            font-weight: 500;
-            color: #b3261e;
-        }
-        .aq-size-selection-panel.has-error .aq-variant-error {
-            display: block;
-        }
-        .aq-size-selection-panel.has-error {
-            padding: 10px 12px;
-            border: 1px solid #b3261e;
-            border-radius: 8px;
-            background: #fff8f7;
-            animation: aqVariantShake .35s ease;
-        }
-        .aq-required-star {
-            color: #b3261e;
-            margin-left: 2px;
-        }
-        @keyframes aqVariantShake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
+/* ══════════════════════════════════════════════
+   VARIANT PANELS (Color / Size / etc.)
+   ══════════════════════════════════════════════ */
+.aq-size-selection-panel {
+    margin-bottom: 22px !important;
+}
 
-        /* ── Luxury Addons / Choose Your Style Section ─────────────── */
-        .aq-stitching-box {
-            margin-top: 22px;
-            margin-bottom: 25px;
-        }
-        .aq-stitch-card {
-            background: #faf8f5;
-            border: 1px solid #ede6db;
-            border-radius: 10px;
-            padding: 16px 18px;
-            transition: all 0.3s ease;
-        }
-        .aq-stitch-card-header {
-            margin-bottom: 12px;
-        }
-        .aq-addon-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #222;
-            margin: 0 0 3px 0;
-            letter-spacing: 0.2px;
-            font-family: inherit;
-        }
-        .aq-addon-subtitle {
-            font-size: 11.5px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #777;
-            display: block;
-        }
-        .aq-addon-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px 14px;
-        }
-        .aq-addon-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 10px 12px;
-            background: #fff;
-            border: 1px solid #e5e5e5;
-            border-radius: 6px;
-            cursor: pointer;
-            margin: 0;
-            user-select: none;
-            transition: all 0.25s ease;
-            position: relative;
-        }
-        .aq-addon-item:hover {
-            border-color: #c98f9d;
-            background: #fff;
-            box-shadow: 0 2px 8px rgba(201, 143, 157, 0.12);
-        }
-        .aq-addon-item input[type="checkbox"] {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-            pointer-events: none;
-            margin: 0;
-        }
-        .aq-custom-checkbox {
-            width: 18px;
-            height: 18px;
-            min-width: 18px;
-            border: 1.5px solid #bbb;
-            border-radius: 4px;
-            background: #fff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 1px;
-            flex-shrink: 0;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .aq-custom-checkbox i {
-            font-size: 10px;
-            color: #fff;
-            opacity: 0;
-            transform: scale(0.5);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .aq-addon-item input:checked + .aq-custom-checkbox {
-            background-color: #c98f9d;
-            border-color: #c98f9d;
-            box-shadow: 0 0 0 2px rgba(201, 143, 157, 0.25);
-        }
-        .aq-addon-item input:checked + .aq-custom-checkbox i {
-            opacity: 1;
-            transform: scale(1);
-        }
-        .aq-addon-item:has(input:checked) {
-            border-color: #c98f9d;
-            background: #fff9fa;
-        }
-        .aq-addon-text-wrap {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            font-size: 12.5px;
-            line-height: 1.35;
-            color: #333;
-        }
-        .aq-addon-name {
-            font-weight: 500;
-            color: #333;
-        }
-        .aq-addon-price {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #b5904a;
-        }
+h5.aq-size-title {
+    color: #1c1c1c;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
 
-        @media (max-width: 575.98px) {
-            .aq-addon-grid {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-            .aq-stitch-card {
-                padding: 14px 12px;
-            }
-            .aq-addon-item {
-                padding: 9px 10px;
-            }
-        }
+/* row spacing: leaves room for the label under each card */
+.aq-size-selection-panel .aq-product-size-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 14px !important;
+}
+.aq-size-selection-panel .variant-option {
+    margin-bottom: 20px;
+}
 
-        /* ── Desktop Gallery Layout & Sticky column ────────────────── */
-       .aq-sticky-column {
+/* shared card look */
+.aq-size-badge,
+.aq-color-swatch,
+.aq-image-swatch,
+.aq-radio-option {
+    background: #fff;
+    border: 1px solid #e4ded4;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(20, 20, 20, .04);
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease, color .25s ease, transform .25s ease;
+}
+.aq-size-badge:hover,
+.aq-color-swatch:hover,
+.aq-image-swatch:hover,
+.aq-radio-option:hover {
+    border-color: #c98f9d;
+    box-shadow: 0 6px 14px -8px rgba(201, 143, 157, .7);
+    transform: translateY(-1px);
+}
+
+/* size / text button */
+.aq-size-badge {
+    padding: 3px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #444;
+    font-family: Inter, sans-serif;
+    min-width: 56px;
+    min-height: 50px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    column-gap: .875rem;
+    position: relative;
+}
+.aq-size-badge.active {
+    color: #fff;
+    background: #c98f9d;
+    border-color: #c98f9d;
+    box-shadow: 0 0 0 3px rgba(201, 143, 157, .25);
+}
+
+/* colour swatch */
+.aq-color-swatch {
+    min-width: 56px;
+    min-height: 50px;
+    padding: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.aq-color-swatch-inner {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: block;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.aq-color-swatch.active {
+    border-color: #c98f9d;
+    box-shadow: 0 0 0 3px rgba(201, 143, 157, .25);
+}
+
+/* image swatch */
+.aq-image-swatch {
+    padding: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    min-width: 56px;
+}
+.aq-image-swatch img { width: 44px; height: 44px; object-fit: cover; border-radius: 5px; }
+.aq-image-swatch.active {
+    border-color: #c98f9d;
+    box-shadow: 0 0 0 3px rgba(201, 143, 157, .25);
+}
+
+/* radio */
+.aq-radio-option {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 8px 14px; border-radius: 24px;
+    min-width: 56px;
+    position: relative;
+}
+.aq-radio-option.active {
+    border-color: #c98f9d;
+    background: rgba(201, 143, 157, .1);
+}
+
+/* dropdown */
+.aq-size-dropdown {
+    max-width: 260px;
+    border: 1px solid #e4ded4;
+    border-radius: 8px;
+    font-size: 14px;
+    padding: 11px 14px;
+    background-color: #fff;
+}
+.aq-size-dropdown:focus {
+    border-color: #c98f9d;
+    box-shadow: 0 0 0 3px rgba(201, 143, 157, .2);
+}
+
+/* ── Required-variant validation ───────────────────────────── */
+.aq-variant-error {
+    display: none;
+    margin-top: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #b3261e;
+}
+.aq-size-selection-panel.has-error .aq-variant-error {
+    display: block;
+}
+.aq-size-selection-panel.has-error {
+    padding: 10px 12px;
+    border: 1px solid #b3261e;
+    border-radius: 8px;
+    background: #fff8f7;
+    animation: aqVariantShake .35s ease;
+}
+.aq-required-star {
+    color: #b3261e;
+    margin-left: 2px;
+}
+@keyframes aqVariantShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* ── Luxury Addons / Choose Your Style Section ─────────────── */
+.aq-stitching-box {
+    margin-top: 22px;
+    margin-bottom: 25px;
+}
+.aq-stitch-card {
+    background: #faf8f5;
+    border: 1px solid #ede6db;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: all 0.3s ease;
+}
+.aq-stitch-card-header {
+    margin-bottom: 12px;
+}
+.aq-addon-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #222;
+    margin: 0 0 3px 0;
+    letter-spacing: 0.2px;
+    font-family: inherit;
+}
+.aq-addon-subtitle {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #777;
+    display: block;
+}
+.aq-addon-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 14px;
+}
+.aq-addon-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e4ded4;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 0;
+    user-select: none;
+    transition: all 0.25s ease;
+    position: relative;
+}
+.aq-addon-item:hover {
+    border-color: #c98f9d;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(201, 143, 157, 0.12);
+}
+.aq-addon-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    margin: 0;
+}
+.aq-custom-checkbox {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border: 1.5px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.aq-custom-checkbox i {
+    font-size: 10px;
+    color: #fff;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.aq-addon-item input:checked + .aq-custom-checkbox {
+    background-color: #c98f9d;
+    border-color: #c98f9d;
+    box-shadow: 0 0 0 2px rgba(201, 143, 157, 0.25);
+}
+.aq-addon-item input:checked + .aq-custom-checkbox i {
+    opacity: 1;
+    transform: scale(1);
+}
+.aq-addon-item:has(input:checked) {
+    border-color: #c98f9d;
+    background: #fff9fa;
+}
+.aq-addon-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #333;
+}
+.aq-addon-name {
+    font-weight: 500;
+    color: #333;
+}
+.aq-addon-price {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #b5904a;
+}
+
+@media (max-width: 575.98px) {
+    .aq-addon-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .aq-stitch-card {
+        padding: 14px 12px;
+    }
+    .aq-addon-item {
+        padding: 9px 10px;
+    }
+}
+
+/* ── Desktop Gallery Layout & Sticky column (UNCHANGED) ────── */
+.aq-sticky-column {
     position: sticky;
     top: 20px;
     align-self: flex-start;
@@ -263,202 +358,177 @@
 .aq-sticky-column::-webkit-scrollbar {
     display: none;
 }
-        .aq-gallery-thumbs {
-            display: flex;
-            gap: 12px;
-            overflow: auto;
-            scrollbar-width: none;
-        }
-        .aq-gallery-thumbs::-webkit-scrollbar { display: none; }
-        
-        .aq-gallery-thumb-item {
-            flex-shrink: 0;
-            width: 70px;
-            height: 90px;
-            border: 1px solid #e5e5e5;
-            cursor: pointer;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        .aq-gallery-thumb-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .aq-gallery-thumb-item.active {
-            border-color: #b5904a;
-            box-shadow: 0 0 0 2px rgba(181,144,74,.25);
-        }
+.aq-gallery-thumbs {
+    display: flex;
+    gap: 12px;
+    overflow: auto;
+    scrollbar-width: none;
+}
+.aq-gallery-thumbs::-webkit-scrollbar { display: none; }
 
-        /* ── Typography & Clean Design (Right Column) ─────────────── */
-        .design-brand {
-            font-size: 11px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #777;
-            margin-bottom: 15px;
-            display: block;
-        }
-        .design-title {
-            font-family: 'Times New Roman', Times, serif; /* Elegant serif fallback */
-            font-size: 22px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #333;
-            line-height: 1.4;
-            margin-bottom: 10px;
-        }
-        .design-tax-info {
-            font-size: 13px;
-            color: #777;
-            margin-bottom: 25px;
-            display: block;
-        }
-        .design-size-chart {
-            font-size: 13px;
-            color: #333;
-            text-decoration: underline;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: none;
-            border: none;
-            padding: 0;
-            margin-bottom: 30px;
-            cursor: pointer;
-        }
-        .design-size-chart i {
-            font-size: 16px;
-        }
-        
-        /* ── Button Styles ────────────────────────────────────────── */
-        .btn-design-primary {
-            background-color: #4a4a4a;
-            color: #fff;
-            border: none;
-            padding: 15px;
-            width: 100%;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .btn-design-primary:hover {
-            background-color: #333;
-        }
-        .btn-design-secondary {
-            background-color: #f5f5f5;
-            color: #555;
-            border: 1px solid #ddd;
-            padding: 15px;
-            width: 100%;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: all 0.3s ease;
-            /*margin-top: 10px;*/
-        }
-        .btn-design-secondary:hover {
-            background-color: #eee;
-        }
+.aq-gallery-thumb-item {
+    flex-shrink: 0;
+    width: 70px;
+    height: 90px;
+    border: 1px solid #e5e5e5;
+    cursor: pointer;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.aq-gallery-thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.aq-gallery-thumb-item.active {
+    border-color: #b5904a;
+    box-shadow: 0 0 0 2px rgba(181,144,74,.25);
+}
 
-        /* ── Accordion Clean Design ───────────────────────────────── */
-        .design-accordion .accordion-item {
-            border: none;
-            border-bottom: 1px solid #e0e0e0;
-            background: transparent;
-            border-radius: 0 !important;
-        }
-        .design-accordion .accordion-button {
-            background: transparent !important;
-            color: #333;
-            font-size: 13px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            padding: 20px 0;
-            box-shadow: none !important;
-        }
-        .design-accordion .accordion-button::after {
-            content: '+';
-            background-image: none !important;
-            font-size: 24px;
-            font-weight: 300;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transform: none !important;
-            line-height: 1;
-            width: 24px;
-            height: 24px;
-        }
-        .design-accordion .accordion-button:not(.collapsed)::after {
-            content: '\2212'; /* Unicode minus sign for perfect vertical centering */
-            background-image: none !important;
-        }
-       .design-accordion .accordion-body {
+/* ── Typography & Clean Design (Right Column) ─────────────── */
+.design-brand {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #777;
+    margin-bottom: 15px;
+    display: block;
+}
+.design-title {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #333;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+.design-tax-info {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 25px;
+    display: block;
+}
+.design-size-chart {
+    font-size: 13px;
+    color: #333;
+    text-decoration: underline;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 30px;
+    cursor: pointer;
+}
+.design-size-chart i {
+    font-size: 16px;
+}
+
+/* ── Button Styles ────────────────────────────────────────── */
+.btn-design-primary {
+    background-color: #4a4a4a;
+    color: #fff;
+    border: none;
+    padding: 15px;
+    width: 100%;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.btn-design-primary:hover {
+    background-color: #333;
+}
+.btn-design-secondary {
+    background-color: #f5f5f5;
+    color: #555;
+    border: 1px solid #ddd;
+    padding: 15px;
+    width: 100%;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    /*margin-top: 10px;*/
+}
+.btn-design-secondary:hover {
+    background-color: #eee;
+}
+
+/* ── Accordion Clean Design ───────────────────────────────── */
+.design-accordion .accordion-item {
+    border: none;
+    border-bottom: 1px solid #e0e0e0;
+    background: transparent;
+    border-radius: 0 !important;
+}
+.design-accordion .accordion-button {
+    background: transparent !important;
+    color: #333;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 20px 0;
+    box-shadow: none !important;
+}
+.design-accordion .accordion-button::after {
+    content: '+';
+    background-image: none !important;
+    font-size: 24px;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: none !important;
+    line-height: 1;
+    width: 24px;
+    height: 24px;
+}
+.design-accordion .accordion-button:not(.collapsed)::after {
+    content: '\2212';
+    background-image: none !important;
+}
+.design-accordion .accordion-body {
     padding: 20px 20px 20px 20px;
     font-size: 14px;
     color: #666;
     line-height: 1.6;
 }
-        .aq-details-price-box {
+
+/* price box */
+.aq-details-price-box {
     background-color: var(--aq-color-cream);
     border-radius: 12px;
     border-left: 2px solid var(--aq-color-maroon) !important;
+    border-top: 1px solid rgba(0, 0, 0, .05);
+    border-right: 1px solid rgba(0, 0, 0, .05);
+    border-bottom: 1px solid rgba(0, 0, 0, .05);
 }
-
-h5.aq-size-title {
-    color: black;
-    font-size: 18px;
-    font-weight: 600;
-}
- 
- 
- .aq-size-badge {
-    border: 1px solid #ddd;
-    padding: 3px 8px;
-    font-size: 14px;
-    border-radius: 4px;
-    color: #555;
-    cursor: pointer;
-    transition: all 0.3s;
-    font-family: Inter, sans-serif;
-    min-width: 50px;
-    min-height: 50px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    column-gap: .875rem;
-    position: relative;
-}
-
 
 .aq-moq-info-list p {
-font-size:15px;
+    font-size: 15px;
 }
 
 .aq-product-details-area .aq-gallery-thumb-item {
-    width: 60px!important;
-    
+    width: 60px !important;
 }
 
 .aq-product-accordion .accordion-item {
-    
     border-radius: 0px !important;
-   
 }
 
-
 .aq-product-details-area .aq-product-details-summary {
-    padding-left: 0px!important;
+    padding-left: 0px !important;
 }
 
 .aq-product-accordion .accordion {
@@ -466,28 +536,20 @@ font-size:15px;
     border-top: 1px solid #8080800f !important;
 }
 
-
-
 .aq-product-accordion .accordion-button {
-   
-    font-size: 16px!important;
-   
-    padding: 9px 26px!important;
-   
+    font-size: 16px !important;
+    padding: 9px 26px !important;
 }
 
 .aq-product-accordion .accordion-button::before {
     content: "";
     width: 36px;
     height: 36px;
-    
 }
 
 .aq-catpage-hero {
-   
     min-height: 43px !important;
     height: 43px;
-  
 }
 
 .aq-floating-gift-box {
@@ -776,9 +838,8 @@ font-size:15px;
 }
 
 /* ══════════════════════════════════════════════
-   VARIANT AVAILABILITY — diagonal line for "not
-   available in this color" + small "Sold Out"
-   label for "available combo but zero stock"
+   VARIANT AVAILABILITY
+   Label sits OUTSIDE the card, centered under it.
    ══════════════════════════════════════════════ */
 .variant-option-unavailable {
     position: relative !important;
@@ -799,53 +860,43 @@ font-size:15px;
 }
 .variant-option-soldout {
     position: relative !important;
-    /* opacity: 0.55 !important; */
-    cursor: pointer !important;   /* selectable now */
-}
-.aq-soldout-label {
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 8px;
-    line-height: 1;
-    font-weight: 700;
-    letter-spacing: .2px;
-    color: #b3261e;
-    text-transform: uppercase;
-    white-space: nowrap;
-    pointer-events: none;
+    cursor: pointer !important;
 }
 .variant-option-available {
     position: relative !important;
 }
+
+.aq-soldout-label,
 .aq-available-label {
     position: absolute;
-    bottom: 2px;
+    top: calc(100% + 5px);
+    bottom: auto;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1;
     font-weight: 700;
-    letter-spacing: .2px;
-    color: #1e7e34;
+    letter-spacing: .5px;
     text-transform: uppercase;
     white-space: nowrap;
     pointer-events: none;
 }
+.aq-soldout-label { color: #b3261e; }
+.aq-available-label { color: #1e7e34; }
+
 .aq-radio-option.variant-option-available,
-.aq-image-swatch.variant-option-available {
-    padding-bottom: 16px;
-}
-/* radio/image swatch labels need extra bottom room so the label
-   doesn't collide with the size text */
+.aq-image-swatch.variant-option-available,
 .aq-radio-option.variant-option-soldout,
 .aq-image-swatch.variant-option-soldout {
-    padding-bottom: 16px;
+    padding-bottom: 3px;
+}
+.aq-radio-option.variant-option-available,
+.aq-radio-option.variant-option-soldout {
+    padding-bottom: 8px;
 }
 
 /* ══════════════════════════════════════════════
-   MOBILE — Image Slider + Sticky disable + 2-col grid
+   MOBILE — Image Slider + Sticky disable
    Single, flat 991.98px block — no nesting
    ══════════════════════════════════════════════ */
 @media (max-width: 991.98px) {
@@ -921,7 +972,6 @@ font-size:15px;
 
 /* ══════════════════════════════════════════════
    MOBILE — 2-column New Arrivals / Related Products cards
-   Separate 575.98px block — only once, not nested
    ══════════════════════════════════════════════ */
 @media (max-width: 575.98px) {
 
@@ -1088,7 +1138,6 @@ font-size:15px;
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.5px;
-   
     cursor: pointer;
     transition: all 0.25s ease;
     white-space: nowrap;
@@ -1105,7 +1154,6 @@ font-size:15px;
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.5px;
-  
     cursor: pointer;
     transition: all 0.25s ease;
     white-space: nowrap;
@@ -1152,21 +1200,265 @@ font-size:15px;
         justify-content: center;
     }
     .aq-details-suitable-wrap {
-  
-    padding: 12px 14px;
-   
-}
-    
+        padding: 12px 14px;
+    }
 }
 
 @media (max-width: 430px) {
-   .aq-details-suitable-grid {
-  
-    grid-template-columns: repeat(2,1fr);
-    
+    .aq-details-suitable-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
+
+
+/* ═════════════════════════════════════════════════════════════
+   FINISHING POLISH (new)
+   Same colours and same classes, only spacing, borders, radius
+   and hover states. No layout / sticky / logic changes.
+   ═════════════════════════════════════════════════════════════ */
+
+/* ---------- 1. Gallery & thumbnails (desktop only) ---------- */
+@media (min-width: 992px) {
+    .aq-gallery-slides .aq-gallery-main-img-wrap {
+        border: 1px solid rgba(0, 0, 0, .06);
+        box-shadow: 0 10px 30px -22px rgba(20, 20, 20, .35);
+    }
 }
-    </style>
+.aq-gallery-thumb-item {
+    transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease, transform .25s ease;
+}
+.aq-gallery-thumb-item:hover {
+    border-color: #c98f9d;
+    transform: translateY(-1px);
+}
+
+/* ---------- 2. Title block ---------- */
+.design-brand {
+    font-weight: 600;
+    color: #8a8178;
+}
+.design-title {
+    font-weight: 600;
+    color: #222;
+}
+
+/* ---------- 3. Price box ---------- */
+.aq-details-price-box {
+    padding: 16px 18px !important;
+    box-shadow: 0 8px 24px -20px rgba(20, 20, 20, .35);
+}
+.aq-details-price-box .aq-details-price {
+    letter-spacing: .3px;
+}
+.aq-moq-info-list {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(0, 0, 0, .12);
+}
+.aq-moq-info-list p {
+    color: #555;
+}
+.aq-moq-info-list i {
+    color: #c98f9d;
+    margin-right: 4px;
+}
+
+/* ---------- 4. Short description ---------- */
+.aq-details-short-desc {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: #5f6368;
+}
+
+/* ---------- 5. Info rows (Fabric / Style etc.) ---------- */
+.aq-detail-label {
+    letter-spacing: 1.4px;
+    font-weight: 700;
+}
+.aq-detail-value {
+    font-weight: 500;
+}
+
+/* ---------- 6. Quantity selector ---------- */
+.aq-qty-selector.luxury-qty {
+    display: flex !important;
+    width: fit-content;
+    margin-inline: auto;
+    gap: 0 !important;
+    background: #fff;
+    border: 1px solid #e4ded4;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.aq-qty-selector.luxury-qty .qty-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #444;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color .25s ease, color .25s ease;
+}
+.aq-qty-selector.luxury-qty .qty-btn:hover:not(:disabled) {
+    background: rgba(201, 143, 157, .12);
+    color: #c98f9d;
+}
+.aq-qty-selector.luxury-qty #aqDetailQty {
+    width: 56px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-left: 1px solid #efe9df;
+    border-right: 1px solid #efe9df;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #222;
+    outline: none;
+    box-shadow: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.aq-qty-selector.luxury-qty #aqDetailQty::-webkit-outer-spin-button,
+.aq-qty-selector.luxury-qty #aqDetailQty::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ---------- 7. Main action buttons ---------- */
+.btn-design-primary,
+.btn-design-secondary {
+    min-height: 50px;
+    border-radius: 8px;
+}
+.btn-design-primary:hover:not(:disabled),
+.btn-design-secondary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -14px rgba(20, 20, 20, .5);
+}
+.btn-design-primary:active:not(:disabled),
+.btn-design-secondary:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: none;
+}
+.btn-design-primary:disabled,
+.btn-design-secondary:disabled {
+    opacity: .75;
+}
+.sticky-cart-btn-add,
+.sticky-cart-btn-buy {
+    border-radius: 6px;
+}
+
+/* ---------- 8. "Perfectly Suited For" & trust badges ---------- */
+.aq-details-suitable-wrap {
+    background: #faf8f5;
+    border: 1px solid #ede6db;
+    border-radius: 12px;
+}
+.aq-details-suitable-item {
+    transition: transform .25s ease;
+}
+.aq-details-suitable-item:hover {
+    transform: translateY(-2px);
+}
+.aq-luxury-trust-badges .aq-trust-badge-item {
+    background: #fff;
+    border: 1px solid #ede6db;
+    border-radius: 12px;
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+.aq-luxury-trust-badges .aq-trust-badge-item:hover {
+    border-color: #c98f9d;
+    box-shadow: 0 10px 22px -18px rgba(201, 143, 157, .9);
+}
+
+/* ---------- 9. Accordion ---------- */
+.aq-product-accordion .accordion-button {
+    transition: background-color .25s ease, color .25s ease;
+}
+.aq-product-accordion .accordion-button:hover {
+    background: rgba(201, 143, 157, .08) !important;
+    color: #222;
+}
+.aq-product-accordion .accordion-button:not(.collapsed) {
+    color: #c98f9d;
+}
+.aq-product-accordion .accordion-item {
+    border-bottom: 1px solid #efe9df;
+}
+.design-accordion .accordion-body {
+    background: #fdfcfa;
+    border-radius: 0 0 8px 8px;
+}
+
+/* ---------- 10. Section headings ---------- */
+.aq-creative-subtitle {
+    letter-spacing: 2.4px;
+}
+.aq-creative-title-box {
+    margin-bottom: 4px;
+}
+
+/* ---------- 11. Product cards (New Arrivals / Related) ---------- */
+.aq-new-arrivals-section .aq-product-card,
+.aq-related-products-section .aq-product-card {
+    background: #fff;
+    border: 1px solid #efe9df;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1), box-shadow .4s ease, border-color .4s ease;
+}
+.aq-new-arrivals-section .aq-product-card:hover,
+.aq-related-products-section .aq-product-card:hover {
+    transform: translateY(-4px);
+    border-color: #e4ded4;
+    box-shadow: 0 22px 40px -26px rgba(20, 20, 20, .35);
+}
+.aq-product-card-cta {
+    border-radius: 8px;
+    transition: background-color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.aq-product-card-cta:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px -14px rgba(20, 20, 20, .5);
+}
+
+/* ---------- 12. Keyboard focus (accessibility) ---------- */
+.aq-size-badge:focus-visible,
+.aq-color-swatch:focus-visible,
+.aq-image-swatch:focus-visible,
+.aq-radio-option:focus-within,
+.btn-design-primary:focus-visible,
+.btn-design-secondary:focus-visible,
+.aq-product-card-cta:focus-visible,
+.aq-qty-selector.luxury-qty .qty-btn:focus-visible {
+    outline: 2px solid #c98f9d;
+    outline-offset: 2px;
+}
+
+/* ---------- 13. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .aq-size-badge,
+    .aq-color-swatch,
+    .aq-image-swatch,
+    .aq-radio-option,
+    .btn-design-primary,
+    .btn-design-secondary,
+    .aq-product-card,
+    .aq-product-card-cta,
+    .aq-gallery-thumb-item {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+</style>
 
     <main>
 
@@ -1615,70 +1907,83 @@ font-size:15px;
 @endif
 
 @if($product->colour_customization)
-    <style>
-        .aq-colour-custom-box {
-            margin: 22px 0 25px;
-            padding: 16px 18px;
-            background: #faf8f5;
-            border: 1px solid #ede6db;
-            border-radius: 10px;
-        }
-        .aq-colour-custom-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .aq-colour-custom-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: #222;
-            margin: 0;
-        }
-        .aq-colour-chart-link {
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #b5904a;
-            text-decoration: underline;
-        }
-        .aq-colour-chart-link:hover { opacity: .8; }
-        .aq-colour-custom-input {
-            width: 100%;
-            height: 42px;
-            border: 1px solid #e5e5e5;
-            border-radius: 6px;
-            padding: 0 12px;
-            font-size: 14px;
-            background: #fff;
-            outline: none;
-        }
-        .aq-colour-custom-input:focus {
-            border-color: #c98f9d;
-            box-shadow: 0 0 0 2px rgba(201, 143, 157, .2);
-        }
-        .aq-colour-custom-hint {
-            display: block;
-            margin-top: 6px;
-            font-size: 11.5px;
-            color: #888;
-        }
-        .aq-colour-dye-note {
-            color: #b5904a;
-            font-weight: 600;
-        }
-        #colourChartModal .modal-body img {
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            display: block;
-        }
-    </style>
+  <style>
+    .aq-colour-custom-box {
+        margin: 22px 0 25px;
+        padding: 18px 20px;
+        background: #faf8f5;
+        border: 1px solid #ede6db;
+        border-radius: 12px;
+    }
+    .aq-colour-custom-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .aq-colour-custom-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #222;
+        margin: 0;
+    }
+    .aq-colour-custom-title i {
+        color: #c98f9d;
+    }
+    .aq-colour-chart-link {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #b5904a;
+        text-decoration: underline;
+        transition: opacity .25s ease;
+    }
+    .aq-colour-chart-link:hover { opacity: .8; }
+    .aq-colour-custom-input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #e4ded4;
+        border-radius: 8px;
+        padding: 0 14px;
+        font-size: 14px;
+        color: #333;
+        background: #fff;
+        outline: none;
+        transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .aq-colour-custom-input::placeholder {
+        color: #aaa;
+    }
+    .aq-colour-custom-input:focus {
+        border-color: #c98f9d;
+        box-shadow: 0 0 0 3px rgba(201, 143, 157, .2);
+    }
+    .aq-colour-custom-hint {
+        display: block;
+        margin-top: 8px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #888;
+    }
+    .aq-colour-dye-note {
+        color: #b5904a;
+        font-weight: 600;
+    }
+    #colourChartModal .modal-body img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        display: block;
+    }
+</style>
 
     <div class="aq-colour-custom-box">
         <div class="aq-colour-custom-head">
@@ -1721,10 +2026,10 @@ font-size:15px;
                                     </div>
                                    @if($detailStock >= $product->min_qty)
     <button type="button"
-        class="btn-design-primary aq-add-to-cart-btn"
-        onclick="addToCart({{ $product->id }})">
-        Add to Cart
-    </button>
+    class="btn-design-primary aq-add-to-cart-btn"
+    onclick="aqAddBtnClick({{ $product->id }})">
+    Add to Cart
+</button>
 @else
     <button type="button" class="btn-design-primary" disabled
         style="background:#999;cursor:not-allowed;">
@@ -1734,7 +2039,7 @@ font-size:15px;
                                     
                                    @if($detailStock >= $product->min_qty)
 <button class="btn-design-secondary aq-buy-now-btn"
-    onclick="addToCart({{ $product->id }})">
+    onclick="aqBuyBtnClick({{ $product->id }})">
     <i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Buy it Now
 </button>
 @else
@@ -2334,16 +2639,16 @@ font-size:15px;
             </div>
             <div class="sticky-cart-actions">
                 @if($detailStock >= $product->min_qty)
-                    <button type="button"
-                        class="sticky-cart-btn-add aq-add-to-cart-btn"
-                        onclick="addToCart({{ $product->id }})">
-                        Add To Cart
-                    </button>
-                    <button type="button"
-                        class="sticky-cart-btn-buy aq-buy-now-btn"
-                        onclick="addToCart({{ $product->id }})">
-                        Buy Now
-                    </button>
+                   <button type="button"
+    class="sticky-cart-btn-add aq-add-to-cart-btn"
+    onclick="aqAddBtnClick({{ $product->id }})">
+    Add To Cart
+</button>
+<button type="button"
+    class="sticky-cart-btn-buy aq-buy-now-btn"
+    onclick="aqBuyBtnClick({{ $product->id }})">
+    Buy Now
+</button>
                 @else
                     <button type="button" class="sticky-cart-btn-add" disabled style="background:#999;cursor:not-allowed;">
                         Out of Stock
@@ -2437,6 +2742,69 @@ font-size:15px;
         let selectedAddonTotal = 0;
         let userHasSelected = false;
 
+        const CART_URL = "{{ route('cart') }}";
+const CHECKOUT_URL = "{{ route('checkout') }}"; // route name check kar lena
+
+// added = ye product (is selection ke saath) cart mein hai
+// signature = add ke time ka variant+addon combo (null = page load par server se aaya)
+// touched = page load ke baad user ne variant/addon/colour badla
+let cartState = { added: {{ !empty($inCart) ? 'true' : 'false' }}, signature: null, touched: false };
+
+function currentSignature() {
+    return selectedValues.slice().sort().join('-') + '|'
+        + selectedAddonIds.slice().sort().join('-') + '|'
+        + (($('#aqCustomColourCode').val() || '').trim());
+}
+
+// Variant/addon badal gaya to ye ek naya item hai, button wapas "Add to Cart"
+function syncCartState() {
+    if (!cartState.added) return;
+    const changed = cartState.signature !== null
+        ? currentSignature() !== cartState.signature
+        : cartState.touched;
+    if (changed) cartState.added = false;
+}
+
+function renderCartButtons() {
+    const stock = parseInt($('#currentStock').text()) || 0;
+
+    $('.aq-add-to-cart-btn, .aq-buy-now-btn').each(function () {
+        // original label (icon ke saath) ek baar save kar lo
+        if ($(this).data('orig') === undefined) $(this).data('orig', $(this).html());
+    });
+
+    const $add = $('.aq-add-to-cart-btn');
+    const $buy = $('.aq-buy-now-btn');
+
+    if (stock < 1) {
+        $add.prop('disabled', true).html('<i class="fa-solid fa-ban"></i> Out of Stock');
+        $buy.prop('disabled', true).text('Out of Stock');
+        return;
+    }
+
+    $add.prop('disabled', false);
+    $buy.prop('disabled', false);
+
+    if (cartState.added) {
+        $add.html('<i class="fa-solid fa-bag-shopping"></i> View Cart');
+        $buy.html('<i class="fa-solid fa-credit-card"></i> Checkout');
+    } else {
+        $add.each(function () { $(this).html($(this).data('orig')); });
+        $buy.each(function () { $(this).html($(this).data('orig')); });
+    }
+}
+
+function aqAddBtnClick(productId) {
+    if (cartState.added) { window.location.href = CART_URL; return; }
+    addToCart(productId);
+}
+
+function aqBuyBtnClick(productId) {
+    if (cartState.added) { window.location.href = CHECKOUT_URL; return; }
+    addToCart(productId);
+}
+
+
         // Single source of truth for the currently active unit price/mrp.
         // Always a plain number — updated by the variant click handler,
         // read by updatePriceDisplay(). Never read stale DOM state.
@@ -2456,6 +2824,9 @@ function getDyeCharge() {
 }
 
 $(document).on('input', '#aqCustomColourCode', function () {
+    cartState.touched = true;
+    syncCartState();
+    renderCartButtons();
     updatePriceDisplay();
 });
 
@@ -2826,13 +3197,8 @@ function applyVariantSelection(attributeId, clickedValueId, keepOthers) {
         $('#aqDetailQty').attr('max', 0).val(0);
     }
 
-    if (stockValue < 1) {
-        $('.aq-add-to-cart-btn').prop('disabled', true).html('<i class="fa-solid fa-ban"></i> Out of Stock');
-        $('.aq-buy-now-btn').prop('disabled', true).text('Out of Stock');
-    } else {
-        $('.aq-add-to-cart-btn').prop('disabled', false).html('<i class="fa-solid fa-bag-shopping"></i> Add to Cart');
-        $('.aq-buy-now-btn').prop('disabled', false).text('Buy it Now');
-    }
+    syncCartState();
+renderCartButtons();
 
     if (imageVariant && imageVariant.images?.length) {
         updateVariantImages(imageVariant.images);
@@ -2874,6 +3240,7 @@ $(document).ready(function () {
     autoSelectSingleValueAttributes();   // single-value attributes → pre-selected
     updateQtyButtonStates();
     updatePriceDisplay(); // initial load pe coupon + price sync ho jayega
+    renderCartButtons();
 });
 
 function autoSelectDependentAttributes(changedAttributeId, changedValueId) {
@@ -2958,6 +3325,7 @@ $(document).on('click', '.variant-option', function () {
 
     // Real user click — ab se "Available" labels dikhne lagenge
     userHasSelected = true;
+    cartState.touched = true;
 
     const isSoldOutPick = $(this).hasClass('variant-option-soldout');
 
@@ -3036,6 +3404,9 @@ $(document).on('change', '.aq-addon-option', function () {
         .reduce(function (sum, el) { return sum + (parseFloat($(el).data('addon-price')) || 0); }, 0);
 
     updatePriceDisplay();
+    cartState.touched = true;
+syncCartState();
+renderCartButtons();
 });
 
         function showMainImage() {
@@ -3216,7 +3587,8 @@ quantity: quantity
                             $('#miniCartSubtotal').text('₹' + response.cart_subtotal);
                         }
 
-                        markAddedToCart();
+                        cartState = { added: true, signature: currentSignature(), touched: false };
+renderCartButtons();
                     } else {
                         Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to add product.' });
                     }
@@ -3230,15 +3602,6 @@ quantity: quantity
             });
         }
 
-        function markAddedToCart() {
-            const addBtn = document.querySelector('.aq-add-to-cart-btn');
-            if (!addBtn) return;
-
-            addBtn.innerHTML = '<i class="fa-solid fa-bag-shopping"></i> View Cart';
-            addBtn.onclick = function () {
-                window.location.href = "{{ route('cart') }}";
-            };
-        }
         /* ── Mobile slider dots: build + sync + click-to-jump ────────── */
 let galleryDotsObserver = null;
 
@@ -3475,12 +3838,12 @@ function initStickyCartBar() {
     function handleScroll() {
         if (targetEl) {
             const rect = targetEl.getBoundingClientRect();
-            if (rect.bottom < 0 || window.scrollY > 450) {
+            if (rect.bottom < 0 || window.scrollY > 110) {
                 bar.classList.add('is-visible');
             } else {
                 bar.classList.remove('is-visible');
             }
-        } else if (window.scrollY > 450) {
+        } else if (window.scrollY > 110) {
             bar.classList.add('is-visible');
         } else {
             bar.classList.remove('is-visible');

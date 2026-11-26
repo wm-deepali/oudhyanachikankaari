@@ -84,6 +84,213 @@
             background: #d49aa7;
             color: #fff;
         }
+
+        .aq-offer-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .aq-delivery-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: #f8f0e5;
+            border: 1px solid #eadfcf;
+            border-left: 3px solid #d9b99b;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.18);
+            font-size: 14px;
+            color: #555;
+        }
+
+        .aq-delivery-card i {
+            color: #8a8a8a;
+            font-size: 16px;
+        }
+
+        .aq-delivery-card strong {
+            color: #2b2b2b;
+            font-weight: 700;
+        }
+
+        .aq-coupon-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: #f8fcfd;
+            border: 1px solid #e6f0f2;
+            border-left: 4px solid #c98b9a;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.18);
+        }
+
+        .aq-coupon-icon {
+            flex: 0 0 56px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #dff1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1c1c1c;
+            font-size: 22px;
+        }
+
+        .aq-coupon-body {
+            min-width: 0;
+        }
+
+        .aq-coupon-code {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #c98b9a;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .aq-coupon-text {
+            margin: 8px 0 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .aq-offer-trigger {
+            display: none;
+        }
+
+        .aq-offer-drawer {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .aq-offer-stack {
+                display: none;
+            }
+
+            .aq-offer-trigger {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                width: 100%;
+                margin-bottom: 20px;
+                padding: 12px 14px;
+                background: #f8fcfd;
+                border: 1px dashed #c98b9a;
+                border-radius: 12px;
+                color: #333;
+                font-size: 14px;
+                font-weight: 600;
+                text-align: left;
+                cursor: pointer;
+            }
+
+            .aq-offer-trigger span i {
+                color: #c98b9a;
+                margin-right: 8px;
+            }
+
+            .aq-offer-trigger>i {
+                color: #888;
+                font-size: 12px;
+            }
+
+            .aq-offer-drawer {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 9999999;
+                visibility: hidden;
+                pointer-events: none;
+                transition: visibility 0.35s;
+            }
+
+            .aq-offer-drawer.is-open {
+                visibility: visible;
+                pointer-events: auto;
+            }
+
+            .aq-offer-backdrop {
+                position: absolute;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                opacity: 0;
+                transition: opacity 0.35s ease;
+            }
+
+            .aq-offer-drawer.is-open .aq-offer-backdrop {
+                opacity: 1;
+            }
+
+            .aq-offer-sheet {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                max-height: 85vh;
+                overflow-y: auto;
+                padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+                background: #fff;
+                border-radius: 22px 22px 0 0;
+                box-shadow: 0 -12px 32px -12px rgba(0, 0, 0, 0.3);
+                transform: translateY(100%);
+                transition: transform 0.35s ease;
+            }
+
+            .aq-offer-drawer.is-open .aq-offer-sheet {
+                transform: translateY(0);
+            }
+
+            .aq-offer-handle {
+                width: 44px;
+                height: 4px;
+                margin: 0 auto 14px;
+                border-radius: 4px;
+                background: #d6d6d6;
+            }
+
+            .aq-offer-sheet-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 16px;
+            }
+
+            .aq-offer-sheet-head h4 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 700;
+            }
+
+            .aq-offer-close {
+                width: 32px;
+                height: 32px;
+                border: 0;
+                border-radius: 50%;
+                background: #f1f1f1;
+                color: #333;
+                cursor: pointer;
+            }
+
+            .aq-offer-sheet .aq-offer-stack {
+                display: flex;
+                margin-bottom: 0;
+            }
+        }
     </style>
 
 
@@ -437,6 +644,30 @@
 
                                 @endif
 
+                                <div class="aq-offer-stack">
+
+                                    <div class="aq-delivery-card">
+                                        <i class="fa-solid fa-truck-fast"></i>
+                                        <span>Delivery Time: <strong>3-5 working days</strong></span>
+                                    </div>
+
+                                    <div class="aq-coupon-card">
+                                        <div class="aq-coupon-icon">
+                                            <i class="fa-solid fa-percent"></i>
+                                        </div>
+                                        <div class="aq-coupon-body">
+                                            <button type="button" class="aq-coupon-code" data-copy="PREPAID150">USE CODE: PREPAID150</button>
+                                            <p class="aq-coupon-text">Flat ₹150 off on orders above ₹3,000 | Min Qty: 1</p>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <button type="button" class="aq-offer-trigger" id="aqOfferTrigger">
+                                    <span><i class="fa-solid fa-tags"></i>Offers & Delivery Time</span>
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+
                                 <div class="aq-summary-row">
                                     <span>Cart Subtotal</span>
                                     <span id="summarySubtotal">
@@ -750,6 +981,54 @@
                 </div>
             </div>
         </div>
+
+
+        <!-- Offers & Delivery bottom drawer (mobile / tablet) -->
+        <div class="aq-offer-drawer" id="aqOfferDrawer" aria-hidden="true">
+            <div class="aq-offer-backdrop" id="aqOfferBackdrop"></div>
+            <div class="aq-offer-sheet" role="dialog" aria-label="Offers and delivery time">
+                <div class="aq-offer-handle"></div>
+                <div class="aq-offer-sheet-head">
+                    <h4>Offers & Delivery</h4>
+                    <button type="button" class="aq-offer-close" id="aqOfferClose" aria-label="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="aq-offer-stack">
+
+                    <div class="aq-delivery-card">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>Delivery Time: <strong>3-5 working days</strong></span>
+                    </div>
+
+                    <div class="aq-coupon-card">
+                        <div class="aq-coupon-icon">
+                            <i class="fa-solid fa-percent"></i>
+                        </div>
+                        <div class="aq-coupon-body">
+                            <button type="button" class="aq-coupon-code" data-copy="PREPAID150">USE CODE: PREPAID150</button>
+                            <p class="aq-coupon-text">Flat ₹150 off on orders above ₹3,000 | Min Qty: 1</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        @if($cart && $cart->items->count())
+    <div class="aq-sticky-checkout" id="aqStickyCheckout" aria-hidden="true">
+        <div class="aq-sticky-total">
+            <span>Total</span>
+            <strong id="aqStickyTotal">₹{{ number_format($cart->grand_total ?? 0, 2) }}</strong>
+        </div>
+        <button type="button" class="aq-sticky-btn" id="aqStickyPlaceOrder">
+            <span>Place Order</span>
+            <i class="fa-solid fa-check-circle"></i>
+        </button>
+    </div>
+@endif
 
     </main>
 
@@ -1206,6 +1485,111 @@
         }
 
     </script>
+
+    <script>
+    (function () {
+        var bar = document.getElementById('aqStickyCheckout');
+        if (!bar) return;
+
+        var SHOW_AFTER = 110; // px scroll
+        var mq = window.matchMedia('(max-width: 991px)');
+        var origBtn = document.getElementById('placeOrderBtn');
+        var stickyBtn = document.getElementById('aqStickyPlaceOrder');
+        var totalEl = document.getElementById('summaryTotal');
+        var stickyTotal = document.getElementById('aqStickyTotal');
+        var origVisible = false;
+
+        // Sticky click = original Place Order button ka click (saari existing logic wahi chalegi)
+        stickyBtn.addEventListener('click', function () {
+            if (origBtn && !origBtn.disabled) origBtn.click();
+        });
+
+        // Original button disable/enable ho (placeOrder chalte waqt) to sticky bhi sync rahe
+        if (origBtn) {
+            var syncDisabled = function () {
+                stickyBtn.disabled = origBtn.disabled;
+            };
+            new MutationObserver(syncDisabled).observe(origBtn, {
+                attributes: true,
+                attributeFilter: ['disabled']
+            });
+            syncDisabled();
+        }
+
+        // Total ko #summaryTotal ke saath sync rakho
+        if (totalEl && stickyTotal) {
+            new MutationObserver(function () {
+                stickyTotal.textContent = totalEl.textContent.trim();
+            }).observe(totalEl, { childList: true, characterData: true, subtree: true });
+        }
+
+        function toggleBar() {
+            var show = mq.matches && window.scrollY > SHOW_AFTER && !origVisible;
+            bar.classList.toggle('is-visible', show);
+            bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+        }
+
+        // Original Place Order button screen pe aa jaye to sticky bar hat jayegi
+        if (origBtn && 'IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                origVisible = entries[0].isIntersecting;
+                toggleBar();
+            }).observe(origBtn);
+        }
+
+        window.addEventListener('scroll', toggleBar, { passive: true });
+        window.addEventListener('resize', toggleBar);
+        toggleBar();
+    })();
+</script>
+
+    <script>
+    (function () {
+        var drawer = document.getElementById('aqOfferDrawer');
+        var trigger = document.getElementById('aqOfferTrigger');
+        var closeBtn = document.getElementById('aqOfferClose');
+        var backdrop = document.getElementById('aqOfferBackdrop');
+
+        function openDrawer() {
+            if (!drawer) return;
+            drawer.classList.add('is-open');
+            drawer.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDrawer() {
+            if (!drawer) return;
+            drawer.classList.remove('is-open');
+            drawer.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        if (trigger) trigger.addEventListener('click', openDrawer);
+        if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+        if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeDrawer();
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 991) closeDrawer();
+        });
+
+        document.querySelectorAll('.aq-coupon-code').forEach(function (el) {
+            el.addEventListener('click', function () {
+                var code = el.getAttribute('data-copy');
+                if (navigator.clipboard && code) {
+                    navigator.clipboard.writeText(code).then(function () {
+                        var old = el.textContent;
+                        el.textContent = 'COPIED: ' + code;
+                        setTimeout(function () { el.textContent = old; }, 1500);
+                    });
+                }
+            });
+        });
+    })();
+</script>
     @if(!empty($beginCheckoutScript))
         <script>
             {!! $beginCheckoutScript !!}
@@ -1213,3 +1597,158 @@
     @endif
 
 @endsection
+
+
+<style>
+    /* Sticky checkout bar: mobile/tablet only */
+.aq-sticky-checkout {
+  display: none;
+}
+
+@media (max-width: 991px) {
+  .aq-sticky-checkout {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -10px 28px -12px rgba(20, 20, 20, 0.25);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 0.35s ease, visibility 0.35s;
+  }
+
+  .aq-sticky-checkout.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  .aq-sticky-total {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .aq-sticky-total span {
+    font-size: 12px;
+    color: #777;
+  }
+
+  .aq-sticky-total strong {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1c1c1c;
+  }
+
+  .aq-sticky-btn {
+    flex: 1;
+    max-width: 220px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    background: #d49aa7;
+    border: 1px solid #d49aa7;
+    cursor: pointer;
+  }
+
+  .aq-sticky-btn:hover,
+  .aq-sticky-btn:focus {
+    color: #fff;
+  }
+
+  .aq-sticky-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* bar ke peeche content na chhupe */
+  .aq-cart-page {
+    padding-bottom: 80px;
+  }
+}
+
+@media (max-width: 767px) {
+
+  .aq-cart-page .aq-catpage-hero.aq-apparel-hero {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 14px 16px 16px !important;
+    margin-bottom: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0 0 22px 22px !important;
+  }
+
+  .aq-cart-page .aq-catpage-hero-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .aq-cart-page .aq-catpage-title {
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .aq-cart-page .aq-catpage-breadcrumbs {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+    gap: 6px;
+  }
+
+  .aq-cart-page .aq-apparel-hero .aq-floating-gift-box {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    font-size: 14px !important;
+  }
+
+  .aq-cart-page .aq-apparel-hero .aq-floating-shape-1 {
+    top: 50% !important;
+    left: 14px !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .aq-cart-page .aq-apparel-hero .aq-floating-shape-2 {
+    top: 50% !important;
+    right: 14px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .aq-cart-page .aq-apparel-hero .aq-hero-glow {
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .aq-cart-page .aq-cart-wrapper {
+    padding-top: 20px !important;
+  }
+}
+</style>

@@ -2,41 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Blog;
-use App\Models\Brand;
-use App\Models\Category;
-use App\Models\ContactBranch;
-use App\Models\ContactEnquiry;
 use App\Models\Faq;
-use App\Models\GiftingOccasion;
-use App\Models\HomeSlider;
-use App\Models\HomeTextSlider;
-use App\Models\Product;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use App\Models\Testimonial;
+use App\Models\Cart;
+use App\Models\Blog;
 use App\Models\Team;
+use App\Models\Brand;
+use App\Models\HomeWhy;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Models\Wishlist;
+use App\Models\Category;
+use App\Models\Attribute;
+use App\Models\HomeSlider;
+use App\Models\Collection;
+use Illuminate\Support\Str;
+use App\Models\Testimonial;
+use App\Models\HomeWhyCard;
+use App\Models\DynamicPage;
+use Illuminate\Http\Request;
+use App\Models\GalleryImage;
+use App\Models\CouponEnquiry;
+use App\Models\ContactBranch;
+use App\Models\HomeHeroSlide;
+use App\Models\HomeDealBanner;
+use App\Models\HomeTextSlider;
+use App\Models\ContactEnquiry;
+use App\Models\HomeHeroBanner;
 use App\Models\GeneralEnquiry;
 use App\Models\SupplierEnquiry;
-use Illuminate\Support\Facades\Validator;
-use App\Models\Wishlist;
-use App\Models\HomeBrandSection;
-use App\Models\GalleryImage;
-use App\Models\HomeDealBanner;
-use App\Models\HomeHeroSlide;
-use App\Models\HomeHeroBanner;
-use App\Models\HomeWhy;
-use App\Models\HomeWhyCard;
-use App\Models\HomeFeatureCard;
-use App\Models\Collection;
-use App\Models\Setting;
-use App\Models\Attribute;
 use App\Models\AttributeValue;
+use App\Models\HomeFeatureCard;
+use App\Models\GiftingOccasion;
+use App\Models\HomeBrandSection;
 use App\Models\CategoryAttribute;
-use App\Models\CouponEnquiry;
-use App\Models\DynamicPage;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
 
 class FrontController extends Controller
 {
@@ -947,6 +948,15 @@ class FrontController extends Controller
 
         $setting = Setting::first();
 
+        // Is product ka koi line current cart mein hai? (View Cart / Checkout button ke liye)
+        $currentCart = auth('customer')->check()
+            ? Cart::where('user_id', auth('customer')->id())->first()
+            : Cart::where('session_id', session()->getId())->first();
+
+        $inCart = $currentCart
+            ? $currentCart->items()->where('product_id', $product->id)->exists()
+            : false;
+
         $activeCoupons = Cache::remember('active_coupons', 300, function () {
             return \App\Models\Coupon::where('status', 1)
                 ->where(function ($q) {
@@ -979,7 +989,8 @@ class FrontController extends Controller
             'setting',
             'activeCoupons',
             'viewItemScript',
-            'listingAttributeMap'
+            'listingAttributeMap',
+            'inCart'
         ));
     }
 
